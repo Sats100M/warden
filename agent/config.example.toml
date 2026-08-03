@@ -98,14 +98,40 @@ sops_dir = "./agent/sops"
 # ---------------------------------------------------------------------------
 # Channel — Telegram
 # ---------------------------------------------------------------------------
-# Set the token out of band; never commit it:
-#   zeroclaw config set telegram.bot_token          # prompts, masked
+# Set the token out of band; never commit it. It is a #[secret] field, so it
+# encrypts at rest and the prompt is masked:
 #
-# Restrict who the agent will listen to. A treasury agent that answers anyone
-# who finds the bot is the Grok failure mode with extra steps.
-[telegram]
+#   zeroclaw config set channels.telegram.home.bot_token
+#
+# A bot token is a bearer credential: anyone holding it can act as the bot.
+# If one is ever pasted somewhere it shouldn't be, revoke it in @BotFather
+# (/revoke) — that invalidates the old token immediately.
+[channels.telegram.home]
+enabled = true
 bot_token = "SET_VIA_ZEROCLAW_CONFIG_SET"
-allowed_chat_ids = ["REPLACE_WITH_YOUR_TELEGRAM_CHAT_ID"]
+
+# --- Who may talk to it ----------------------------------------------------
+#
+# There is NO allowed_users field on the channel. Inbound authorization is
+# peer groups, and there are two paths:
+#
+# 1. One-time pairing (recommended, and what this file assumes). Leave every
+#    telegram peer group empty. On first start the channel prints a pairing
+#    code; you redeem it from Telegram with /bind and become the authorized
+#    peer. Nothing is authorized until you do.
+#
+# 2. Pre-authorize by numeric ID. Uncomment below. Prefer the numeric ID over
+#    a username — it survives the user renaming their account.
+#
+# Any non-empty peer set DISABLES first-user pairing for that channel.
+#
+# [peer_groups.telegram_home]
+# channel = "telegram.home"
+# external_peers = ["REPLACE_WITH_YOUR_NUMERIC_TELEGRAM_ID"]
+#
+# Never use external_peers = ["*"] here. It accepts every sender who can reach
+# the bot and lets them drive the agent. For a treasury agent that is the Grok
+# failure mode with extra steps.
 
 # ---------------------------------------------------------------------------
 # Skills
