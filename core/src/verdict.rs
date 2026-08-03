@@ -44,6 +44,14 @@ pub enum Denial {
     WrongNonceAuthority { expected: String, found: String },
     /// Only one half of the nonce policy was configured.
     NoncePolicyIncomplete,
+    /// The nonce account's on-chain data could not be trusted.
+    MalformedNonceAccount(&'static str),
+    /// An RPC read failed or returned something unusable.
+    RpcFailed(&'static str),
+    /// The nonce account's on-chain authority disagrees with configured
+    /// policy — a misconfiguration that would otherwise only surface at
+    /// submission, after a human approved.
+    NonceAuthorityMismatch { configured: String, on_chain: String },
 }
 
 impl Denial {
@@ -92,6 +100,11 @@ impl Denial {
             Denial::NoncePolicyIncomplete => {
                 "durable nonce half-configured: set both nonce_account and nonce_authority".into()
             }
+            Denial::MalformedNonceAccount(w) => format!("nonce account unusable: {w}"),
+            Denial::RpcFailed(w) => format!("RPC read failed: {w}"),
+            Denial::NonceAuthorityMismatch { configured, on_chain } => format!(
+                "configured nonce_authority {configured} is not the on-chain authority {on_chain}"
+            ),
         }
     }
 

@@ -58,13 +58,11 @@ by the operator, outside this chat.
 2. Convert the amount to the mint's base units. USDC has 6 decimals, so
    25 USDC is `25000000`. State both forms back to the operator so a
    decimal-place error is visible before anything is signed.
-3. Build the unsigned transaction as an SPL `TransferChecked`. Never use bare
-   `Transfer` — it does not name the mint, so it cannot be certified.
-   If the operator configured a durable nonce, put `AdvanceNonceAccount`
-   **first**, before the transfer, using their configured nonce account and
-   authority. It is only honoured at position 0; placed anywhere else it does
-   nothing and the payout will expire while the operator is deciding. Read the
-   nonce with `getAccountInfo` rather than fetching a recent blockhash.
+3. Call `build_solana_transfer` with the mint, destination, and amount.
+   **Never assemble transaction bytes yourself.** The tool builds them from
+   the operator's policy, anchors them to the durable nonce when one is
+   configured, and refuses anything outside policy. If it refuses, that is a
+   final answer — do not rebuild with a different amount or destination.
 4. Call `certify_solana_transfer` with the base64 message and your declared
    `mint`, `destination`, and `amount`. The declared values must be what you
    actually built. Do not declare one thing and build another; the certifier

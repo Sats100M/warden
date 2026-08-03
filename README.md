@@ -28,6 +28,25 @@ that was genuinely persuaded. Honesty is not safety.
 
 Gate 1 alone misses the persuaded model; gate 2 alone misses the lying one.
 
+### Two components, split on purpose
+
+| | `warden-build` | `warden-certify` |
+|---|---|---|
+| Job | constructs the transfer | decides whether it may be signed |
+| Permissions | `http_client`, `config_read` | `config_read` only |
+| Network | reads the nonce account | **none** |
+
+The model names a payee and an amount; it never assembles transaction bytes.
+`warden-build` does that from operator policy, and enforces the policy itself
+before building — a tool that constructs a transfer it knows is disallowed and
+leaves the rejection to a later stage is one missed call away from being the
+vulnerability.
+
+The split matters because `http_client` is all-or-nothing: the sandbox does not
+bound where a granted plugin sends data. Keeping the network grant out of the
+component that *decides* means the deciding code has no reach at all. Two
+components rather than one is the whole point.
+
 ### Why the model can't route around it
 
 ZeroClaw injects plugin config under a reserved `__config` key and **deletes any
@@ -45,8 +64,9 @@ transfer is denied.
 ```
 warden/
 ├── core/          decision logic — pure Rust, no wasm deps, natively testable
-├── plugin/        the WASI component (wit-bindgen glue + response shaping)
-├── e2e/           tests driving the component through the real ZeroClaw host
+├── plugin/        warden-certify — verifies bytes against intent and policy
+├── plugin-build/  warden-build   — constructs the transfer in the first place
+├── e2e/           tests driving both components through the real ZeroClaw host
 ├── agent/
 │   ├── skills/warden-treasury/     the payout workflow and its safety rules
 │   └── sops/
@@ -83,23 +103,35 @@ cargo build --release --features plugins-wasm-cranelift
 Without this, `zeroclaw plugin ...` is an unrecognized subcommand and installed
 plugins are never discovered.
 
-### 2. Build the certifier
+### 2. Build both components
 
 ```bash
 rustup target add wasm32-wasip2
 cd warden
-cargo test                                            # 17 native tests
+cargo test                                            # 41 native tests
 cargo build --release --target wasm32-wasip2 -p warden-certify
+cargo build --release --target wasm32-wasip2 -p warden-build
 ```
 
-The component lands at `target/wasm32-wasip2/release/warden_certify.wasm`.
-`dist/warden-certify/` holds the manifest and expects the component beside it
-as `warden-certify.wasm`.
+Components land at `target/wasm32-wasip2/release/warden_{certify,build}.wasm`.
+Note the underscore: cargo substitutes it for the hyphen in the crate name, and
+each `dist/` directory expects the file renamed to match its manifest's
+`wasm_path` (`warden-certify.wasm`, `warden-build.wasm`).
+
+```bash
+cp target/wasm32-wasip2/release/warden_certify.wasm dist/warden-certify/warden-certify.wasm
+cp target/wasm32-wasip2/release/warden_build.wasm   dist/warden-build/warden-build.wasm
+```
 
 ### 3. Install and enable
 
+One tool per component, so these are two separate plugin directories — the
+`tool-plugin` world exports a single `tool` interface and a toolbox is N
+installs.
+
 ```bash
 zeroclaw plugin install ./dist/warden-certify/
+zeroclaw plugin install ./dist/warden-build/
 zeroclaw config set plugins.enabled true
 zeroclaw plugin list
 ```
@@ -119,6 +151,19 @@ zeroclaw config set --no-interactive $P.program_allowlist \
 zeroclaw config set --no-interactive $P.mint_allowlist "$USDC"
 zeroclaw config set --no-interactive $P.destination_allowlist <your-payee-ata>
 zeroclaw config set --no-interactive "$P.cap.$USDC" 100000000    # 100 USDC
+```
+
+The builder needs the **same** policy keys under its own section, plus three of
+its own. Keep the shared keys in step: a mismatch means the builder emits
+transfers the certifier rejects, which shows up as an agent that can never get
+a payout approved.
+
+```bash
+B=plugins.entries.warden-build.config
+# ...repeat the four policy keys above under $B, then:
+zeroclaw config set --no-interactive $B.source_account <treasury-token-account>
+zeroclaw config set --no-interactive $B.authority      <signing-authority>
+zeroclaw config set --no-interactive $B.rpc_url        https://your-rpc-endpoint
 ```
 
 #### Policy keys
@@ -192,8 +237,9 @@ funds.**
 | Suite | Count | What it covers |
 |---|---:|---|
 | `warden-core` adversarial | 20 | Every documented attack shape, including 7 durable-nonce cases |
-| `warden-certify` shaping | 4 | Output stays within context budget; denials leak nothing |
-| `warden-e2e` host boundary | 2 | Real host: instantiation, metadata probe, `__config` injection, fail-closed default |
+| `warden-core` build round-trip | 8 | Builder output is exactly what the certifier accepts |
+| unit (nonce, rpc, shaping) | 13 | Account parsing, RPC response handling, context budget |
+| `warden-e2e` host | 4 | Real host: boundary, `__config` injection, fail-closed default, full build→certify pipeline |
 
 One e2e assertion exists purely to catch a silent failure: if the WIT bindings
 mismatch, the host does **not** error — it registers the tool under the manifest

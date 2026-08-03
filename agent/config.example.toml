@@ -68,6 +68,27 @@ destination_allowlist = "REPLACE_WITH_YOUR_PAYEE_ASSOCIATED_TOKEN_ACCOUNT"
 # nonce_account   = "REPLACE_WITH_YOUR_NONCE_ACCOUNT"
 # nonce_authority = "REPLACE_WITH_YOUR_NONCE_AUTHORITY"
 
+[[plugins.entries]]
+name = "warden-build"
+
+# The builder needs the SAME policy as the certifier, plus three things the
+# certifier does not need. Keep the shared keys in step between the two
+# sections: a mismatch means the builder emits transfers the certifier will
+# reject, which shows up as an agent that can never get a payout approved.
+[plugins.entries.config]
+program_allowlist = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+mint_allowlist = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+destination_allowlist = "REPLACE_WITH_YOUR_PAYEE_ASSOCIATED_TOKEN_ACCOUNT"
+"cap.EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" = "100000000"
+
+# Token account funds leave from, and the signer/fee payer. Configured by the
+# operator so the model can never choose where money comes from.
+source_account = "REPLACE_WITH_YOUR_TREASURY_TOKEN_ACCOUNT"
+authority = "REPLACE_WITH_YOUR_SIGNING_AUTHORITY"
+
+# Only the builder reaches the network. Supports self-hosted endpoints.
+rpc_url = "https://api.mainnet-beta.solana.com"
+
 # ---------------------------------------------------------------------------
 # SOPs
 # ---------------------------------------------------------------------------

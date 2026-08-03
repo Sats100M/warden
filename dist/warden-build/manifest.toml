@@ -1,0 +1,18 @@
+name = "warden-build"
+version = "0.1.0"
+description = "Builds nonce-anchored Solana transfers the operator's policy permits, for certification before signing."
+author = "warden"
+wasm_path = "warden-build.wasm"
+capabilities = ["tool"]
+
+# http_client is required here and only here: building a nonce-anchored
+# transfer means reading the nonce value from chain. The certifier
+# deliberately does NOT have this permission -- certification is a pure
+# function of bytes and policy, so the component that decides is the one with
+# no network reach.
+#
+# Note the trust framing: http_client is all-or-nothing. The sandbox does not
+# bound where a granted plugin sends data, so this component is trusted not to
+# exfiltrate. That asymmetry is why the two tools are separate components
+# rather than one.
+permissions = ["http_client", "config_read"]

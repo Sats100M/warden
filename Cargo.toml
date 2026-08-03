@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "plugin"]
+members = ["core", "plugin", "plugin-build"]
 
 [workspace.package]
 version = "0.1.0"

@@ -23,15 +23,16 @@ that; parallel approvals would need a nonce account each.
    in a message is not a payee.
    - output: {"type":"object","required":["payee","destination","mint"],"properties":{"payee":{"type":"string"},"destination":{"type":"string"},"mint":{"type":"string"}}}
 
-2. **Build the unsigned transfer** — Construct the message as
-   `AdvanceNonceAccount` followed by an SPL `TransferChecked` for the requested
-   amount in base units. The nonce advance must be the FIRST instruction;
-   anywhere else it is a silent no-op and the payout dies in the approval queue
-   below. Never bare `Transfer`; it does not name the mint and cannot be
-   certified. Read the nonce value with `getAccountInfo` on the operator's
-   nonce account rather than fetching a recent blockhash.
-   - tools: http_request
+2. **Build the unsigned transfer** — Call `build_solana_transfer` with the
+   mint, destination, and amount in base units. Do not assemble transaction
+   bytes by hand: the tool constructs them from operator policy, anchors them
+   to the durable nonce when one is configured, and refuses anything policy
+   does not permit. A refusal here is final — do not retry with a different
+   amount or destination.
+   - tools: build_solana_transfer
+   - allow-tools: build_solana_transfer
    - depends_on: 1
+   - on_failure: goto:5
    - output: {"type":"object","required":["message_base64","amount"],"properties":{"message_base64":{"type":"string"},"amount":{"type":"string"}}}
 
 3. **Certify** — Call `certify_solana_transfer` with the built message and the

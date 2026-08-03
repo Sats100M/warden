@@ -23,13 +23,17 @@
 //! injection, so the model cannot forge policy. That is the whole reason this
 //! design is structurally sound rather than merely conventional.
 
+pub mod build;
+pub mod nonce;
 pub mod policy;
 pub mod verdict;
 
 use solana_message::Message;
-use solana_pubkey::Pubkey;
 
 pub use policy::Policy;
+// Re-exported so plugin glue uses the same type without depending on the
+// solana crates directly.
+pub use solana_pubkey::Pubkey;
 pub use verdict::{Denial, Verdict};
 
 /// SPL Token program instruction discriminants.
@@ -304,8 +308,11 @@ fn check_durable_nonce(ixs: &[DecodedIx], policy: &Policy) -> Option<Denial> {
     }
 }
 
-fn parse_pubkey(s: &str) -> Result<Pubkey, Denial> {
-    let bytes = bs58::decode(s).into_vec().map_err(|_| Denial::BadAddress)?;
+/// Parse a base58 address. Public so plugin glue never re-implements it —
+/// two different address parsers in one codebase is two different sets of
+/// edge cases.
+pub fn parse_pubkey(s: &str) -> Result<Pubkey, Denial> {
+    let bytes = bs58::decode(s.trim()).into_vec().map_err(|_| Denial::BadAddress)?;
     let arr: [u8; 32] = bytes.as_slice().try_into().map_err(|_| Denial::BadAddress)?;
     Ok(Pubkey::new_from_array(arr))
 }
