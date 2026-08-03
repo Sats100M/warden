@@ -150,7 +150,7 @@ zeroclaw config set --no-interactive $P.program_allowlist \
   TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA
 zeroclaw config set --no-interactive $P.mint_allowlist "$USDC"
 zeroclaw config set --no-interactive $P.destination_allowlist <your-payee-ata>
-zeroclaw config set --no-interactive "$P.cap.$USDC" 100000000    # 100 USDC
+zeroclaw config set --no-interactive $P.caps "$USDC:100000000"   # 100 USDC
 ```
 
 The builder needs the **same** policy keys under its own section, plus three of
@@ -173,11 +173,11 @@ zeroclaw config set --no-interactive $B.rpc_url        https://your-rpc-endpoint
 | `program_allowlist` | Comma-separated base58 program ids. Any instruction to a program outside this list denies the whole message. |
 | `mint_allowlist` | Comma-separated base58 mints the agent may move. |
 | `destination_allowlist` | Comma-separated base58 **token accounts** that may receive funds. |
-| `cap.<mint>` | Per-transaction ceiling in that mint's **base units**. |
+| `caps` | Comma-separated `<mint>:<base_units>` pairs, e.g. `EPjFWdd…:100000000`. Per-transaction ceiling. |
 | `nonce_account` | Durable nonce account payouts must be anchored to. Setting it turns the requirement on. |
 | `nonce_authority` | Authority for that nonce account. |
 
-**Every key denies when absent.** An allowed mint with no `cap.` entry is
+**Every key denies when absent.** An allowed mint absent from `caps` is
 treated as unconfigured, not unlimited. An empty config certifies nothing.
 Setting only one of the two nonce keys reads as "required but wrong", never as
 "off" — a typo in a key name must not silently disable a control.

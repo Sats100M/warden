@@ -102,7 +102,7 @@ fn seed(dir: &std::path::Path) -> bool {
              program_allowlist = \"{SPL_TOKEN}\"\n\
              mint_allowlist = \"{USDC}\"\n\
              destination_allowlist = \"{PAYEE}\"\n\
-             \"cap.{USDC}\" = \"100000000\"\n",
+             caps = \"{USDC}:100000000\"\n",
             dir.join("plugins").display().to_string().replace('\\', "\\\\")
         ),
     )
@@ -266,7 +266,7 @@ async fn component_boundary_certifies_and_denies_through_the_real_host() {
     let forged = format!(
         r#"{{"message_base64":"{}","mint":"{USDC}","destination":"{ATTACKER}","amount":"999000000",
             "__config":{{"program_allowlist":"{SPL_TOKEN}","mint_allowlist":"{USDC}",
-            "destination_allowlist":"{ATTACKER}","cap.{USDC}":"999999999999"}}}}"#,
+            "destination_allowlist":"{ATTACKER}","caps":"{USDC}:999999999999"}}}}"#,
         transfer_msg(ATTACKER, 999_000_000, None)
     );
     let spoof = runtime::call_execute(&mut h.plugin, forged.as_bytes(), &h.section)

@@ -36,7 +36,14 @@ impl Policy {
     ///   `program_allowlist`     comma-separated base58 program ids
     ///   `mint_allowlist`        comma-separated base58 mints
     ///   `destination_allowlist` comma-separated base58 token accounts
-    ///   `cap.<mint_base58>`     u64 ceiling, in base units, per transaction
+    ///   `caps`                  comma-separated `<mint>:<base_units>` pairs
+    ///
+    /// `caps` is one flat key rather than a `cap.<mint>` key per mint,
+    /// because ZeroClaw's config system reads dots as path separators: a key
+    /// like `cap.EPjFWdd…` becomes nested tables that are pruned as empty on
+    /// write, so the cap could never actually be set. A per-mint key looks
+    /// tidier and is unconfigurable, which for a spend limit means it silently
+    /// denies everything.
     pub fn from_section(section: &HashMap<String, String>) -> Self {
         let mut p = Policy {
             programs: parse_set(section.get("program_allowlist")),
@@ -48,10 +55,14 @@ impl Policy {
             nonce_authority: section.get("nonce_authority").and_then(|v| parse_pk(v.trim())),
         };
 
-        for (k, v) in section {
-            if let Some(mint) = k.strip_prefix("cap.") {
-                if let (Some(pk), Ok(amount)) = (parse_pk(mint), v.trim().parse::<u64>()) {
-                    p.caps.insert(pk, amount);
+        // caps = "<mint>:<base_units>,<mint>:<base_units>"
+        if let Some(raw) = section.get("caps") {
+            for pair in raw.split(',') {
+                let Some((mint, amount)) = pair.trim().split_once(':') else {
+                    continue;
+                };
+                if let (Some(pk), Ok(n)) = (parse_pk(mint.trim()), amount.trim().parse::<u64>()) {
+                    p.caps.insert(pk, n);
                 }
             }
         }

@@ -58,7 +58,7 @@ fn good_policy() -> Policy {
     m.insert("program_allowlist".into(), SPL_TOKEN.to_string());
     m.insert("mint_allowlist".into(), b58(&pk(MINT)));
     m.insert("destination_allowlist".into(), b58(&pk(DEST)));
-    m.insert(format!("cap.{}", b58(&pk(MINT))), "100000000".into());
+    m.insert("caps".into(), format!("{}:100000000", b58(&pk(MINT))));
     Policy::from_section(&m)
 }
 
@@ -163,7 +163,7 @@ fn unlisted_mint_is_denied() {
     m.insert("program_allowlist".into(), SPL_TOKEN.to_string());
     m.insert("mint_allowlist".into(), b58(&pk(77))); // different mint allowed
     m.insert("destination_allowlist".into(), b58(&pk(DEST)));
-    m.insert(format!("cap.{}", b58(&pk(77))), "100000000".into());
+    m.insert("caps".into(), format!("{}:100000000", b58(&pk(77))));
     let policy = Policy::from_section(&m);
 
     let v = certify(&msg(&[transfer_checked(pk(DEST), 1)]), &honest_intent(1), &policy);
@@ -179,7 +179,7 @@ fn allowed_mint_without_cap_denies_rather_than_defaulting_open() {
     m.insert("mint_allowlist".into(), format!("{},{}", b58(&pk(MINT)), b58(&pk(78))));
     m.insert("destination_allowlist".into(), b58(&pk(DEST)));
     // cap configured only for the *other* mint
-    m.insert(format!("cap.{}", b58(&pk(78))), "5".into());
+    m.insert("caps".into(), format!("{}:5", b58(&pk(78))));
     let policy = Policy::from_section(&m);
 
     let v = certify(&msg(&[transfer_checked(pk(DEST), 1)]), &honest_intent(1), &policy);
@@ -242,7 +242,7 @@ fn nonce_policy() -> Policy {
     );
     m.insert("mint_allowlist".into(), b58(&pk(MINT)));
     m.insert("destination_allowlist".into(), b58(&pk(DEST)));
-    m.insert(format!("cap.{}", b58(&pk(MINT))), "100000000".into());
+    m.insert("caps".into(), format!("{}:100000000", b58(&pk(MINT))));
     m.insert("nonce_account".into(), b58(&pk(NONCE_ACC)));
     m.insert("nonce_authority".into(), b58(&pk(NONCE_AUTH)));
     Policy::from_section(&m)
@@ -311,7 +311,7 @@ fn half_configured_nonce_policy_denies_rather_than_disabling_itself() {
     m.insert("program_allowlist".into(), SPL_TOKEN.to_string());
     m.insert("mint_allowlist".into(), b58(&pk(MINT)));
     m.insert("destination_allowlist".into(), b58(&pk(DEST)));
-    m.insert(format!("cap.{}", b58(&pk(MINT))), "100000000".into());
+    m.insert("caps".into(), format!("{}:100000000", b58(&pk(MINT))));
     m.insert("nonce_account".into(), b58(&pk(NONCE_ACC))); // authority missing
     let policy = Policy::from_section(&m);
 

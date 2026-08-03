@@ -69,7 +69,7 @@ fn seed(dir: &std::path::Path) -> bool {
         "program_allowlist = \"{SPL_TOKEN}\"\n\
          mint_allowlist = \"{USDC}\"\n\
          destination_allowlist = \"{PAYEE}\"\n\
-         \"cap.{USDC}\" = \"100000000\"\n"
+         caps = \"{USDC}:100000000\"\n"
     );
 
     fs::write(

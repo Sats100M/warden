@@ -38,7 +38,7 @@ fn base_policy(nonce: bool) -> Policy {
     );
     m.insert("mint_allowlist".into(), b58(&pk(MINT)));
     m.insert("destination_allowlist".into(), b58(&pk(DEST)));
-    m.insert(format!("cap.{}", b58(&pk(MINT))), "100000000".into());
+    m.insert("caps".into(), format!("{}:100000000", b58(&pk(MINT))));
     if nonce {
         m.insert("nonce_account".into(), b58(&pk(NONCE_ACC)));
         m.insert("nonce_authority".into(), b58(&pk(NONCE_AUTH)));
@@ -149,7 +149,7 @@ fn builder_refuses_when_system_program_is_not_allowlisted() {
     m.insert("program_allowlist".into(), SPL_TOKEN.to_string()); // no System
     m.insert("mint_allowlist".into(), b58(&pk(MINT)));
     m.insert("destination_allowlist".into(), b58(&pk(DEST)));
-    m.insert(format!("cap.{}", b58(&pk(MINT))), "100000000".into());
+    m.insert("caps".into(), format!("{}:100000000", b58(&pk(MINT))));
     m.insert("nonce_account".into(), b58(&pk(NONCE_ACC)));
     m.insert("nonce_authority".into(), b58(&pk(NONCE_AUTH)));
     let policy = Policy::from_section(&m);

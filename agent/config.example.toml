@@ -26,7 +26,7 @@ name = "warden-certify"
 # injection, so the model cannot forge these values -- that property is what
 # the whole design rests on.
 #
-# Every key denies when absent. An allowed mint with no `cap.` entry is
+# Every key denies when absent. An allowed mint absent from `caps` is
 # "unconfigured", not "unlimited". An empty section certifies nothing.
 [plugins.entries.config]
 
@@ -45,7 +45,7 @@ destination_allowlist = "REPLACE_WITH_YOUR_PAYEE_ASSOCIATED_TOKEN_ACCOUNT"
 
 # Per-transaction ceiling, in the mint's BASE UNITS. USDC has 6 decimals,
 # so 100000000 = 100 USDC.
-"cap.EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" = "100000000"
+caps = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:100000000"
 
 # --- Durable nonce (recommended when payouts wait for human approval) -------
 #
@@ -79,7 +79,7 @@ name = "warden-build"
 program_allowlist = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
 mint_allowlist = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 destination_allowlist = "REPLACE_WITH_YOUR_PAYEE_ASSOCIATED_TOKEN_ACCOUNT"
-"cap.EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" = "100000000"
+caps = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:100000000"
 
 # Token account funds leave from, and the signer/fee payer. Configured by the
 # operator so the model can never choose where money comes from.
