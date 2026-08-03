@@ -1,0 +1,40 @@
+# Host-side end-to-end tests.
+#
+# Deliberately NOT a member of the ../Cargo.toml workspace: it path-depends on
+# a ZeroClaw checkout, so `cargo test` in the main workspace stays runnable by
+# anyone who only wants the pure logic. Operators already need the checkout
+# because the plugin host is not in the release binaries.
+#
+# Expected layout:
+#   <parent>/zeroclaw/     ZeroClaw source checkout
+#   <parent>/warden/e2e/   this crate
+[package]
+name = "warden-e2e"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+
+# Mirrors the upstream gate so the test file reads like the reference e2e.
+# The backing crate feature is enabled on the dependency below.
+[features]
+default = ["plugins-wasm-cranelift"]
+plugins-wasm-cranelift = []
+
+[dev-dependencies]
+zeroclaw-config = { path = "../../zeroclaw/crates/zeroclaw-config" }
+zeroclaw-plugins = { path = "../../zeroclaw/crates/zeroclaw-plugins", features = [
+    "plugins-wasm-cranelift",
+] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync"] }
+tempfile = "3"
+base64 = "0.22"
+bincode = "1"
+bs58 = "0.5"
+solana-hash = "2"
+solana-instruction = "2"
+solana-message = { version = "2", features = ["bincode"] }
+solana-pubkey = "2"
+
+[workspace]

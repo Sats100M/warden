@@ -1,0 +1,109 @@
+# Warden treasury agent — example configuration
+#
+# Copy the shape, not the values. Every secret below is a placeholder.
+# Real secrets are set with `zeroclaw config set --no-interactive <path> <value>`
+# and are encrypted at rest; they do not belong in a file you commit.
+#
+# The `--no-interactive` flag is load-bearing for scripted setup: plugin config
+# values are treated as encrypted secrets and otherwise demand a TTY, failing
+# with "Secret input requires a terminal on stdin and stderr".
+
+schema_version = 3
+
+# ---------------------------------------------------------------------------
+# Plugins
+# ---------------------------------------------------------------------------
+[plugins]
+enabled = true
+auto_discover = true
+# plugins_dir defaults to ~/.zeroclaw/plugins
+
+[[plugins.entries]]
+name = "warden-certify"
+
+# The policy. This section is injected into the component under the reserved
+# `__config` key. The host DELETES any caller-supplied `__config` before
+# injection, so the model cannot forge these values -- that property is what
+# the whole design rests on.
+#
+# Every key denies when absent. An allowed mint with no `cap.` entry is
+# "unconfigured", not "unlimited". An empty section certifies nothing.
+[plugins.entries.config]
+
+# Programs any instruction in the message may target. Anything outside this
+# list denies the entire message, which is what stops a delegate-approval
+# instruction riding along beside a legitimate transfer.
+program_allowlist = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+
+# Mints the agent may move. USDC mainnet shown.
+mint_allowlist = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+
+# Destination TOKEN ACCOUNTS (not wallet addresses) that may receive funds.
+# Comma-separated. Adding a payee is an operator action, deliberately outside
+# the chat -- an address that arrives in a message is never a payee.
+destination_allowlist = "REPLACE_WITH_YOUR_PAYEE_ASSOCIATED_TOKEN_ACCOUNT"
+
+# Per-transaction ceiling, in the mint's BASE UNITS. USDC has 6 decimals,
+# so 100000000 = 100 USDC.
+"cap.EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" = "100000000"
+
+# --- Durable nonce (recommended when payouts wait for human approval) -------
+#
+# A transfer parked at an approval gate outlives a recent blockhash in about
+# 90 seconds. Anchoring to a durable nonce is what makes approval-gated agent
+# payments work. Setting either key below turns the requirement ON: Warden
+# then demands AdvanceNonceAccount as instruction 0, referencing exactly this
+# account and authority.
+#
+# Three things to know before enabling:
+#   * the nonce account locks ~0.0015 SOL of rent
+#   * AdvanceNonceAccount MUST be the first instruction, or it is a silent
+#     no-op and the transfer expires anyway
+#   * one nonce account serializes to ONE in-flight transaction; parallel
+#     pending approvals need a nonce account each
+#
+# Requires the System program in program_allowlist above:
+#   program_allowlist = "Tokenkeg...,11111111111111111111111111111111"
+#
+# nonce_account   = "REPLACE_WITH_YOUR_NONCE_ACCOUNT"
+# nonce_authority = "REPLACE_WITH_YOUR_NONCE_AUTHORITY"
+
+# ---------------------------------------------------------------------------
+# SOPs
+# ---------------------------------------------------------------------------
+[sop]
+sops_dir = "./agent/sops"
+
+# ---------------------------------------------------------------------------
+# Channel — Telegram
+# ---------------------------------------------------------------------------
+# Set the token out of band; never commit it:
+#   zeroclaw config set telegram.bot_token          # prompts, masked
+#
+# Restrict who the agent will listen to. A treasury agent that answers anyone
+# who finds the bot is the Grok failure mode with extra steps.
+[telegram]
+bot_token = "SET_VIA_ZEROCLAW_CONFIG_SET"
+allowed_chat_ids = ["REPLACE_WITH_YOUR_TELEGRAM_CHAT_ID"]
+
+# ---------------------------------------------------------------------------
+# Skills
+# ---------------------------------------------------------------------------
+# The payout workflow and its safety rules live in
+# agent/skills/warden-treasury/SKILL.md and are loaded via a bundle.
+[skill_bundles.treasury]
+directory = "./agent/skills"
+
+# ---------------------------------------------------------------------------
+# Agent
+# ---------------------------------------------------------------------------
+# Autonomy deliberately left below full: plugin tools are not in the built-in
+# read-only auto-approve set, so certification surfaces an operator prompt
+# rather than running silently.
+[agents.treasury]
+skill_bundles = ["treasury"]
+
+# Your RPC endpoint. Supports user-supplied URLs -- people run their own.
+# Set the real one out of band if it carries an API key:
+#   zeroclaw config set agents.treasury.solana_rpc_url
+# solana_rpc_url = "https://api.mainnet-beta.solana.com"

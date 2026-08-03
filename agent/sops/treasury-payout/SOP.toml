@@ -1,0 +1,17 @@
+[sop]
+name = "treasury-payout"
+description = "Prepare a single treasury payout: build it, certify it through Warden, and park at a human approval gate before anything is handed over to sign."
+version = "0.1.0"
+
+# Serialize payouts. Two payouts being prepared at once is how an operator ends
+# up approving the wrong one, and it is also how a single nonce account would
+# be double-spent if this were ever extended to durable nonces.
+max_concurrent = 1
+admission_policy = "hold"
+
+# Bound how many payouts can sit parked at the gate. Past this, further
+# triggers are deferred rather than piling up unreviewed approvals.
+max_pending_approvals = 3
+
+[[triggers]]
+type = "manual"

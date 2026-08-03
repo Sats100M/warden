@@ -1,0 +1,17 @@
+# Rust
+target/
+**/target/
+
+# The built component is a release artifact, not source. Rebuild with:
+#   cargo build --release --target wasm32-wasip2 -p warden-certify
+dist/*/*.wasm
+
+# Web
+node_modules/
+web/dist/
+
+# Local operator config — never commit. Only config.example.toml is tracked.
+config.toml
+*.local.toml
+
+.DS_Store

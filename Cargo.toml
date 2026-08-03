@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["core", "plugin"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+# Component size is download and load time across the plugin boundary.
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

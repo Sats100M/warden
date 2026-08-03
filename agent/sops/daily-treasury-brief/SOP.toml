@@ -1,0 +1,16 @@
+[sop]
+name = "daily-treasury-brief"
+description = "Morning treasury summary: balances, incoming transfers, and anything unrecognized that showed up overnight."
+version = "0.1.0"
+
+# One brief at a time. If yesterday's run is somehow still going, collapse
+# today's trigger onto it rather than posting two briefs.
+max_concurrent = 1
+admission_policy = "coalesce"
+
+# 07:30 every day. This is the run that makes the agent worth having on a day
+# when there is no payout to make -- and it is also the liveness signal that
+# tells the operator the daemon is still healthy.
+[[triggers]]
+type = "cron"
+expression = "0 30 7 * * *"

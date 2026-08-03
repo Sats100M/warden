@@ -1,0 +1,13 @@
+name = "warden-certify"
+version = "0.1.0"
+description = "Fail-closed certification of Solana transfers against an operator policy the model cannot reach."
+author = "warden"
+wasm_path = "warden-certify.wasm"
+capabilities = ["tool"]
+
+# config_read only. This plugin makes no network calls by design: certification
+# is a pure function of the transaction bytes and the operator's policy, so
+# granting http_client would be attack surface with no corresponding capability.
+# The brief's own warning applies -- http_client is all-or-nothing and the
+# sandbox does not bound where a granted plugin sends data.
+permissions = ["config_read"]

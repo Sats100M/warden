@@ -1,0 +1,148 @@
+/* ══════════════════════════════════════════════════════════
+   Warden
+   Pattern : Minimal Single Column
+   Style   : Exaggerated Minimalism — oversized type, high
+             contrast, negative space doing the work
+   Type    : JetBrains Mono, bundled (no CDN)
+   Density : spacious
+   ══════════════════════════════════════════════════════════ */
+
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-700.css';
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Ground is a near-black with a faint cool-neutral cast rather than
+     Tailwind slate — the accent and the ground share a family, so the
+     palette reads as chosen instead of inherited.
+     Contrast: --fg-2 clears 4.5:1 on --bg for body copy;
+     --fg-3 clears 3:1 and is used only at display sizes. */
+  --bg:      #0A0E0F;
+  --surface: #06090A;
+  --fg:      #E9EEEB;
+  --fg-2:    #7E8B86;
+  --fg-3:    #61706A;
+  --accent:  #4CC38A;
+  --bad:     #E0574B;
+  --line:    rgba(233, 238, 235, .08);
+  --hair:    #39443F;
+
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+
+  /* spacious scale */
+  --s1: .75rem; --s2: 1.5rem; --s3: 2.5rem;
+  --s4: 4rem;   --s5: 6rem;   --s6: 9rem;
+
+  --wide: 60rem;
+}
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 15.5px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--hair); transition: border-color .2s ease, color .2s ease; }
+a:hover { color: var(--accent); border-bottom-color: var(--accent); cursor: pointer; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+main, .head, .foot { max-width: var(--wide); margin: 0 auto; padding-inline: var(--s2); }
+
+/* ── header: a mark and one destination ─────────────────── */
+.head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-block: var(--s2);
+}
+
+.brand { display: inline-flex; align-items: center; gap: .6rem; }
+.mark { width: 1.15rem; height: 1.15rem; color: var(--accent); flex: none; }
+.wordmark { font-weight: 700; font-size: .95rem; letter-spacing: -.03em; }
+
+/* Real affordance instead of grey text: a quiet control that
+   looks pressable before you hover it. */
+.ghost {
+  display: inline-flex; align-items: center; gap: .5rem;
+  height: 2.1rem; padding-inline: .8rem;
+  border: 1px solid var(--hair); border-radius: 3px;
+  font-size: .78rem; color: var(--fg-2);
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+.ghost svg { width: .9rem; height: .9rem; flex: none; }
+.ghost:hover {
+  color: var(--fg); border-color: var(--fg-3);
+  background: rgba(233, 238, 235, .035);
+}
+
+/* ── hero ───────────────────────────────────────────────── */
+.hero { padding-block: var(--s6) var(--s5); }
+h1 {
+  font-size: clamp(2.6rem, 9vw, 6.5rem);
+  font-weight: 700;
+  line-height: .98;
+  letter-spacing: -.055em;
+}
+h1 .dim { color: var(--fg-3); }
+
+.lede {
+  max-width: 34rem; margin-top: var(--s3);
+  color: var(--fg-2); font-size: 1rem; line-height: 1.8;
+}
+
+.cta { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s3); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 2.9rem; padding-inline: 1.6rem;
+  background: var(--accent); color: #05210F;
+  font-family: var(--mono); font-weight: 700; font-size: .875rem;
+  letter-spacing: -.01em; border: none; border-radius: 3px;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.btn:hover { opacity: .88; transform: translateY(-1px); color: #05210F; }
+.cta-note { font-size: .78rem; color: var(--fg-2); }
+
+/* ── three facts ────────────────────────────────────────── */
+.facts {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3);
+  padding-block: var(--s5); border-top: 1px solid var(--line);
+}
+@media (max-width: 52rem) { .facts { grid-template-columns: 1fr; gap: var(--s4); } }
+
+/* A label, not a counter — these three facts are parallel properties,
+   not a sequence, so nothing here implies an order. */
+.fact-k { font-size: .7rem; color: var(--accent); text-transform: uppercase; letter-spacing: .16em; }
+.fact h2 { font-size: 1rem; font-weight: 700; letter-spacing: -.02em; margin-block: var(--s1) .6rem; }
+.fact p { font-size: .875rem; line-height: 1.8; color: var(--fg-2); }
+
+/* ── proof + install share the code treatment ───────────── */
+.proof, .install { padding-block: var(--s5); border-top: 1px solid var(--line); }
+
+.kicker { font-size: .95rem; margin-bottom: var(--s2); }
+.kicker-after { font-size: .875rem; color: var(--fg-2); margin-top: var(--s2); max-width: 44rem; line-height: 1.85; }
+
+.code { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow-x: auto; }
+.code pre { padding: var(--s2); }
+.code code { font-family: var(--mono); font-size: .82rem; line-height: 1.9; color: #CBD5D0; white-space: pre; }
+.code .c { color: var(--fg-2); }
+.code .bad { color: var(--bad); }
+
+/* ── footer ─────────────────────────────────────────────── */
+.foot {
+  display: flex; justify-content: space-between; gap: var(--s2); flex-wrap: wrap;
+  padding-block: var(--s3) var(--s4); border-top: 1px solid var(--line);
+  font-size: .78rem; color: var(--fg-2);
+}
+
+/* ── motion: subtle, 350ms, one idea ────────────────────── */
+.reveal { opacity: 0; transform: translateY(12px); transition: opacity .35s ease-out, transform .35s ease-out; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .btn { transition: none; }
+}

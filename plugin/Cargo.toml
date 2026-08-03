@@ -1,0 +1,19 @@
+[package]
+name = "warden-certify"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Fail-closed intent certification for Solana transactions, as a ZeroClaw tool plugin."
+
+[lib]
+# cdylib: what the component build emits. rlib: keeps the crate's pure
+# modules compiling and unit-testing natively on the host.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+warden-core = { path = "../core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+wit-bindgen = "0.46"
