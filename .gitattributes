@@ -1,0 +1,35 @@
+# LF in the repository, on every platform.
+#
+# Without this, Windows checkouts write CRLF and Linux CI reads LF, so the
+# same file hashes differently depending on who touched it last. That shows
+# up as whole-file diffs in review and as spurious failures in anything that
+# checksums source.
+* text=auto eol=lf
+
+# Source and config — always text.
+*.rs      text eol=lf
+*.toml    text eol=lf
+*.md      text eol=lf
+*.wit     text eol=lf
+*.html    text eol=lf
+*.css     text eol=lf
+*.js      text eol=lf
+*.json    text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+LICENSE   text eol=lf
+
+# Binary — never transform. A line-ending rewrite inside a compiled
+# component silently corrupts it.
+*.wasm    binary
+*.cwasm   binary
+*.woff    binary
+*.woff2   binary
+*.ttf     binary
+*.png     binary
+*.jpg     binary
+*.ico     binary
+
+# Generated: collapse in diffs and exclude from language stats.
+Cargo.lock        linguist-generated=true
+package-lock.json linguist-generated=true
